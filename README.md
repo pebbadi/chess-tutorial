@@ -43,8 +43,17 @@ An interactive, offline-first chess learning web application focused on **princi
 9. **Exchanges & Simplification** *(Advanced)*
 10. **Converting Advantages into Endgames** *(Advanced)*
 
-### 3. Opening Theories *(Planned)*
-- Core opening principles, pawn structures, and trap-spotting exercises.
+### 3. Opening Theories (10 Chapters · 60 Exercises)
+1. **Core Opening Principles** *(Fundamental)*
+2. **Open Games: Italian & Two Knights** *(Fundamental)*
+3. **The Ruy Lopez (Spanish Opening)** *(Fundamental)*
+4. **The Sicilian Defense (1.e4 c5)** *(Fundamental)*
+5. **The French & Caro-Kann Defenses** *(Intermediate)*
+6. **Closed Games: Queen’s Gambit** *(Intermediate)*
+7. **Indian Defenses: King’s & Nimzo-Indian** *(Intermediate)*
+8. **Flank Openings: English & Réti** *(Intermediate)*
+9. **Gambits & Initiative in the Opening** *(Advanced)*
+10. **Punishing Opening Mistakes & Traps** *(Advanced)*
 
 ## Getting Started
 
@@ -82,7 +91,9 @@ chess-tutorial/
         ├── endgame-chapters-1-5.js   # Endgame Chapters 1–5
         ├── endgame-chapters-6-10.js  # Endgame Chapters 6–10
         ├── middlegame-chapters-1-5.js# Middlegame Chapters 1–5
-        └── middlegame-chapters-6-10.js# Middlegame Chapters 6–10
+        ├── middlegame-chapters-6-10.js# Middlegame Chapters 6–10
+        ├── openings-chapters-1-5.js  # Opening Theories Chapters 1–5
+        └── openings-chapters-6-10.js # Opening Theories Chapters 6–10
 ```
 
 ## Profiles & Local Storage

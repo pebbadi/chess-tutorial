@@ -6,10 +6,13 @@ import { ENDGAME_CHAPTERS_1_5 } from './data/endgame-chapters-1-5.js';
 import { ENDGAME_CHAPTERS_6_10 } from './data/endgame-chapters-6-10.js';
 import { MIDDLEGAME_CHAPTERS_1_5 } from './data/middlegame-chapters-1-5.js';
 import { MIDDLEGAME_CHAPTERS_6_10 } from './data/middlegame-chapters-6-10.js';
+import { OPENINGS_CHAPTERS_1_5 } from './data/openings-chapters-1-5.js';
+import { OPENINGS_CHAPTERS_6_10 } from './data/openings-chapters-6-10.js';
 
 const ENDGAME_CHAPTERS = [...ENDGAME_CHAPTERS_1_5, ...ENDGAME_CHAPTERS_6_10];
 const MIDDLEGAME_CHAPTERS = [...MIDDLEGAME_CHAPTERS_1_5, ...MIDDLEGAME_CHAPTERS_6_10];
-const ALL_CHAPTERS = [...ENDGAME_CHAPTERS, ...MIDDLEGAME_CHAPTERS];
+const OPENINGS_CHAPTERS = [...OPENINGS_CHAPTERS_1_5, ...OPENINGS_CHAPTERS_6_10];
+const ALL_CHAPTERS = [...ENDGAME_CHAPTERS, ...MIDDLEGAME_CHAPTERS, ...OPENINGS_CHAPTERS];
 const TOTAL_ALL_EXERCISES = ALL_CHAPTERS.reduce((sum, c) => sum + c.exercises.length, 0);
 
 const SECTIONS = {
@@ -26,6 +29,13 @@ const SECTIONS = {
     progressLabel: 'Middlegame Mastery',
     chapters: MIDDLEGAME_CHAPTERS,
     listElId: 'middlegame-chapter-list',
+  },
+  openings: {
+    id: 'openings',
+    label: 'Opening Theories',
+    progressLabel: 'Opening Mastery',
+    chapters: OPENINGS_CHAPTERS,
+    listElId: 'openings-chapter-list',
   },
 };
 
@@ -99,6 +109,7 @@ class ChessTutorialApp {
       chapterBySection: {
         endgame: ENDGAME_CHAPTERS[0].id,
         middlegame: MIDDLEGAME_CHAPTERS[0].id,
+        openings: OPENINGS_CHAPTERS[0].id,
       },
       stage: 'principles',
       exampleIndex: 0,
@@ -129,10 +140,14 @@ class ChessTutorialApp {
 
   describePosition(pos) {
     if (!pos) return 'Endgame Ch. 1 · Principles';
-    if (pos.section === 'openings') return 'Opening Theories';
     const sec = SECTIONS[pos.section] || SECTIONS.endgame;
     const ch = sec.chapters.find((c) => c.id === pos.chapterId) || sec.chapters[0];
-    const secShort = pos.section === 'middlegame' ? 'Middlegame' : 'Endgame';
+    const secShort =
+      pos.section === 'middlegame'
+        ? 'Middlegame'
+        : pos.section === 'openings'
+        ? 'Openings'
+        : 'Endgame';
     let stageLabel = 'Principles';
     if (pos.stage === 'examples') {
       stageLabel = `Example (Step ${(pos.exampleStepIndex || 0) + 1})`;
@@ -609,23 +624,6 @@ class ChessTutorialApp {
   }
 
   renderMain() {
-    if (this.activeSection === 'openings') {
-      this.renderComingSoon(
-        '♟',
-        'Opening Theories',
-        'Iteration 3 will teach opening principles and core ideas—never rote memorization—with interactive examples and trap-spotting exercises.',
-        [
-          'Core Opening Principles (Center, Development, King Safety)',
-          'Open Games (1.e4 e5): Italian & Ruy Lopez Ideas',
-          'Semi-Open Games: Sicilian, French & Caro-Kann Plans',
-          'Closed Games (1.d4 d5): Queen’s Gambit Structures',
-          'Indian Defenses: Hypermodern Center Control',
-          'Punishing Early Opening Mistakes',
-        ]
-      );
-      return;
-    }
-
     const sec = this.getActiveSectionConfig();
     const ch = this.getChapter();
     const chSolved = ch.exercises.filter((ex) => this.solvedExercises.has(ex.id)).length;
@@ -1194,6 +1192,10 @@ class ChessTutorialApp {
                 ? `<button class="btn btn-success" id="go-middlegame-btn">
                     🎉 Continue to Middlegame Strategies →
                   </button>`
+                : this.activeSection === 'middlegame'
+                ? `<button class="btn btn-success" id="go-openings-btn">
+                    🎉 Continue to Opening Theories →
+                  </button>`
                 : `<button class="btn btn-success" disabled>🎉 All ${sec.chapters.length} ${sec.label} Chapters Complete!</button>`
             }
           </div>
@@ -1308,6 +1310,27 @@ class ChessTutorialApp {
         this.exEngine = null;
         document.querySelectorAll('.nav-section').forEach((navSec) => {
           navSec.classList.toggle('active', navSec.dataset.section === 'middlegame');
+        });
+        this.saveProfileState();
+        this.renderSidebar();
+        this.renderMain();
+      });
+    }
+
+    const goOpeningsBtn = document.getElementById('go-openings-btn');
+    if (goOpeningsBtn) {
+      goOpeningsBtn.addEventListener('click', () => {
+        this.stopAllAudio();
+        this.activeSection = 'openings';
+        this.activeChapterId = OPENINGS_CHAPTERS[0].id;
+        this.activeChapterBySection.openings = OPENINGS_CHAPTERS[0].id;
+        this.activeStage = 'principles';
+        this.activeExampleIndex = 0;
+        this.exampleStepIndex = 0;
+        this.activeExerciseIndex = 0;
+        this.exEngine = null;
+        document.querySelectorAll('.nav-section').forEach((navSec) => {
+          navSec.classList.toggle('active', navSec.dataset.section === 'openings');
         });
         this.saveProfileState();
         this.renderSidebar();
