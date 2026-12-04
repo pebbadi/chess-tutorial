@@ -25,9 +25,14 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 
-# Python cache (if using python http.server / helper scripts)
+# Python cache & virtual environments
+.venv/
 __pycache__/
 *.py[cod]
+.pytest_cache/
+
+# ADK local state & artifacts
+.adk/
 
 # Environment & local secrets
 .env

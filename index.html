@@ -171,6 +171,80 @@
     </div>
   </div>
 
+  <!-- Collapsible AI Coach Floating Button & Drawer -->
+  <button
+    class="ai-coach-fab"
+    id="ai-coach-fab"
+    type="button"
+    aria-expanded="false"
+    aria-controls="ai-coach-drawer"
+    title="Open AI Chess Coach"
+  >
+    <span aria-hidden="true">♘</span>
+    <span>AI Coach</span>
+  </button>
+
+  <aside
+    class="ai-coach-drawer collapsed"
+    id="ai-coach-drawer"
+    aria-label="AI Chess Coach"
+    aria-hidden="true"
+  >
+    <div class="ai-coach-header">
+      <div class="ai-coach-title-group">
+        <span class="ai-coach-icon" aria-hidden="true">♘</span>
+        <div>
+          <div class="ai-coach-title">AI Chess Coach</div>
+          <div class="ai-coach-context" id="ai-coach-context-badge">Endgame Ch. 1</div>
+        </div>
+      </div>
+      <button
+        class="btn btn-ghost btn-sm"
+        id="ai-coach-close-btn"
+        type="button"
+        aria-label="Collapse AI Coach"
+      >
+        ✕
+      </button>
+    </div>
+
+    <div class="ai-coach-offline-banner hidden" id="ai-coach-offline-banner" role="status">
+      Start the ADK server with <code>uvicorn server:app</code> to chat with your AI Coach.
+    </div>
+
+    <div class="ai-coach-messages" id="ai-coach-messages" aria-live="polite">
+      <div class="ai-coach-msg ai-coach-msg-model">
+        Hi! I’m your Socratic AI Chess Coach. Ask me to analyze your current board, give a spoiler-free chapter nudge, or build a weekly study plan.
+      </div>
+    </div>
+
+    <div class="ai-coach-quick-actions" id="ai-coach-quick-actions">
+      <button type="button" class="ai-coach-chip" data-coach-prompt="Analyze the current board position and give me a Socratic hint.">
+        Analyze Board
+      </button>
+      <button type="button" class="ai-coach-chip" data-coach-prompt="Give me a spoiler-free nudge for this chapter.">
+        Chapter Nudge
+      </button>
+      <button type="button" class="ai-coach-chip" data-coach-prompt="Build me a 4-hour weekly study plan for intermediate endgames and tactics.">
+        Study Plan
+      </button>
+    </div>
+
+    <form class="ai-coach-form" id="ai-coach-form" autocomplete="off">
+      <input
+        type="text"
+        id="ai-coach-input"
+        class="ai-coach-input"
+        placeholder="Ask your AI Coach about this position..."
+        maxlength="1000"
+        required
+      />
+      <button type="submit" class="btn btn-primary btn-sm" id="ai-coach-send-btn">
+        Send
+      </button>
+    </form>
+  </aside>
+
   <script type="module" src="js/app.js"></script>
 </body>
 </html>

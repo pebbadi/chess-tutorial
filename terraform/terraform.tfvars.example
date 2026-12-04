@@ -1,0 +1,11 @@
+# Copy to terraform.tfvars and replace placeholders with your own GCP values.
+# Never commit terraform.tfvars or real API keys to version control.
+project_id                = "your-gcp-project-id"
+region                    = "us-central1"
+service_name              = "chess-coach-studio"
+artifact_registry_repo_id = "chess-coach-repo"
+gemini_api_key_secret_id  = "gemini-api-key"
+container_image           = "us-central1-docker.pkg.dev/your-gcp-project-id/chess-coach-repo/chess-coach-studio:latest"
+min_instances             = 0
+max_instances             = 3
+otel_to_cloud             = true

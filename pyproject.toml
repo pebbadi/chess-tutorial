@@ -1,0 +1,26 @@
+[project]
+name = "chess-coach-agent"
+version = "0.1.0"
+description = "Multi-agent AI Chess Coaching backend powered by Google ADK and python-chess."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "google-adk",
+    "pydantic>=2.0",
+    "python-chess",
+    "fastapi",
+    "uvicorn",
+    "httpx",
+    "aiosqlite",
+    "sqlalchemy[asyncio]>=2.0",
+    "opentelemetry-api",
+    "opentelemetry-sdk",
+    "opentelemetry-exporter-otlp",
+    "python-json-logger",
+    "pytest",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-v"

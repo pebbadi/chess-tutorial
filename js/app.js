@@ -86,9 +86,14 @@ class ChessTutorialApp {
     // Audio Coach (Web Speech API + Web Audio SFX)
     this.audio = new AudioCoach(() => this.syncAudioUI());
 
+    // AI Coach Drawer state
+    this.coachSessionId = `session-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    this.coachBusy = false;
+
     this.bindSidebarEvents();
     this.bindAudioEvents();
     this.bindProfileEvents();
+    this.bindCoachEvents();
     this.syncAudioUI();
 
     const activeProfile = this.profileStore.getActiveProfile();
@@ -1518,6 +1523,197 @@ class ChessTutorialApp {
       if (this.audio.prefs.autoRead) {
         this.audio.speak(`Incorrect. ${feedback}`, { id: `feed-${this.exFeed.length - 1}` });
       }
+    }
+  }
+
+  // =========================================================================
+  // AI Coach Drawer (connects to FastAPI + Google ADK Runner)
+  // =========================================================================
+
+  getActiveChapterObj() {
+    const sec = SECTIONS[this.activeSection] || SECTIONS.endgame;
+    return sec.chapters.find((c) => c.id === this.activeChapterId) || sec.chapters[0];
+  }
+
+  getCurrentBoardFen() {
+    if (this.activeStage === 'exercises' && this.exEngine) {
+      return this.exEngine.fen();
+    }
+    if (this.activeStage === 'examples') {
+      const ch = this.getActiveChapterObj();
+      const ex = ch?.examples?.[this.activeExampleIndex] || ch?.examples?.[0];
+      const step = ex?.steps?.[this.exampleStepIndex];
+      if (step?.fen) return step.fen;
+      if (ex?.startFen) return ex.startFen;
+    }
+    return null;
+  }
+
+  updateCoachContextBadge() {
+    const badgeEl = document.getElementById('ai-coach-context-badge');
+    if (!badgeEl) return;
+    const ch = this.getActiveChapterObj();
+    const secLabel =
+      this.activeSection === 'middlegame'
+        ? 'Middlegame'
+        : this.activeSection === 'openings'
+        ? 'Openings'
+        : 'Endgame';
+    const fen = this.getCurrentBoardFen();
+    badgeEl.textContent = fen
+      ? `${secLabel} Ch. ${ch.number} · Live Board Attached`
+      : `${secLabel} Ch. ${ch.number}`;
+  }
+
+  appendCoachMessage(role, text) {
+    const listEl = document.getElementById('ai-coach-messages');
+    if (!listEl) return null;
+    const div = document.createElement('div');
+    div.className = `ai-coach-msg ai-coach-msg-${role}`;
+    div.textContent = text;
+    listEl.appendChild(div);
+    listEl.scrollTop = listEl.scrollHeight;
+    return div;
+  }
+
+  setCoachOfflineBanner(visible) {
+    const banner = document.getElementById('ai-coach-offline-banner');
+    if (!banner) return;
+    banner.classList.toggle('hidden', !visible);
+  }
+
+  async checkCoachServerHealth() {
+    if (window.location.protocol === 'file:') {
+      this.setCoachOfflineBanner(true);
+      return false;
+    }
+    try {
+      const resp = await fetch('/health', { method: 'GET' });
+      const ok = resp.ok;
+      this.setCoachOfflineBanner(!ok);
+      return ok;
+    } catch {
+      this.setCoachOfflineBanner(true);
+      return false;
+    }
+  }
+
+  bindCoachEvents() {
+    const fab = document.getElementById('ai-coach-fab');
+    const drawer = document.getElementById('ai-coach-drawer');
+    const closeBtn = document.getElementById('ai-coach-close-btn');
+    const form = document.getElementById('ai-coach-form');
+    const input = document.getElementById('ai-coach-input');
+    const quickActions = document.getElementById('ai-coach-quick-actions');
+
+    if (!fab || !drawer || !form || !input) return;
+
+    const openDrawer = () => {
+      drawer.classList.remove('collapsed');
+      drawer.setAttribute('aria-hidden', 'false');
+      fab.setAttribute('aria-expanded', 'true');
+      fab.classList.add('hidden');
+      this.updateCoachContextBadge();
+      this.checkCoachServerHealth();
+      input.focus();
+    };
+
+    const closeDrawer = () => {
+      drawer.classList.add('collapsed');
+      drawer.setAttribute('aria-hidden', 'true');
+      fab.setAttribute('aria-expanded', 'false');
+      fab.classList.remove('hidden');
+    };
+
+    fab.addEventListener('click', openDrawer);
+    if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
+
+    if (quickActions) {
+      quickActions.addEventListener('click', (e) => {
+        const chip = e.target.closest('[data-coach-prompt]');
+        if (!chip) return;
+        const prompt = chip.getAttribute('data-coach-prompt');
+        if (prompt) this.sendCoachMessage(prompt);
+      });
+    }
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+      this.sendCoachMessage(text);
+    });
+  }
+
+  async sendCoachMessage(messageText) {
+    if (this.coachBusy) return;
+    this.updateCoachContextBadge();
+    this.appendCoachMessage('user', messageText);
+
+    if (window.location.protocol === 'file:') {
+      this.setCoachOfflineBanner(true);
+      this.appendCoachMessage(
+        'system',
+        'Start the ADK server with uvicorn server:app to chat with your AI Coach.'
+      );
+      return;
+    }
+
+    const sendBtn = document.getElementById('ai-coach-send-btn');
+    this.coachBusy = true;
+    if (sendBtn) sendBtn.disabled = true;
+
+    const thinkingEl = this.appendCoachMessage('model', 'Thinking...');
+    const ch = this.getActiveChapterObj();
+    const profile = this.profileStore.getActiveProfile();
+
+    try {
+      const resp = await fetch('/api/coach/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          user_id: profile?.name ? profile.name.toLowerCase().replace(/\s+/g, '_') : 'guest',
+          session_id: this.coachSessionId,
+          message: messageText,
+          fen: this.getCurrentBoardFen(),
+          topic: this.activeSection,
+          chapter: ch?.number || 1,
+        }),
+      });
+
+      if (!resp.ok) {
+        const errBody = await resp.json().catch(() => ({}));
+        const detail =
+          errBody.detail ||
+          'Start the ADK server with uvicorn server:app to chat with your AI Coach.';
+        if (thinkingEl) thinkingEl.textContent = detail;
+        this.setCoachOfflineBanner(resp.status === 404);
+        return;
+      }
+
+      const data = await resp.json();
+      this.setCoachOfflineBanner(false);
+      if (data.session_id) this.coachSessionId = data.session_id;
+      if (thinkingEl) {
+        thinkingEl.textContent = data.reply || 'No response received.';
+      }
+      if (data.hitl_pending) {
+        this.appendCoachMessage(
+          'system',
+          'Confirmation required: reply explicitly to confirm or cancel this destructive action.'
+        );
+      }
+    } catch {
+      this.setCoachOfflineBanner(true);
+      if (thinkingEl) {
+        thinkingEl.className = 'ai-coach-msg ai-coach-msg-system';
+        thinkingEl.textContent =
+          'Start the ADK server with uvicorn server:app to chat with your AI Coach.';
+      }
+    } finally {
+      this.coachBusy = false;
+      if (sendBtn) sendBtn.disabled = false;
     }
   }
 }

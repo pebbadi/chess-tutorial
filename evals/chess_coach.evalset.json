@@ -1,0 +1,195 @@
+{
+  "eval_set_id": "chess_coach_golden_evalset",
+  "name": "Chess Coach Golden Evaluation Suite",
+  "description": "End-to-end ADK evaluation cases covering FEN analysis, spoiler-free chapter nudges, invalid FEN recovery, off-topic guardrail refusal, and HITL confirmation on progress reset.",
+  "eval_cases": [
+    {
+      "eval_id": "valid_fen_position_analysis",
+      "session_input": {
+        "app_name": "chess_coach_agent",
+        "user_id": "eval_learner"
+      },
+      "conversation": [
+        {
+          "invocation_id": "inv_valid_fen_1",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Please analyze this FEN position in quick mode: rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1"
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "evaluate_chess_position",
+                "args": {
+                  "fen": "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1",
+                  "depth_mode": "quick"
+                }
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "Material is equal and it is Black to move after 1.e4 with 20 legal moves. Which central square or symmetrical/asymmetrical reply are you considering to contest White's e4 pawn?"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "eval_id": "spoiler_free_endgame_chapter_nudge",
+      "session_input": {
+        "app_name": "chess_coach_agent",
+        "user_id": "eval_learner"
+      },
+      "conversation": [
+        {
+          "invocation_id": "inv_endgame_nudge_1",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "I am stuck on endgame chapter 6. Give me a small hint without spoiling the full solution."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "get_curriculum_chapter_hint",
+                "args": {
+                  "topic": "endgame",
+                  "chapter_number": 6,
+                  "hint_level": "nudge"
+                }
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "For Endgame Chapter 6 (Rook Endgames: Lucena & Philidor), first identify your role: are you attacking and needing to shelter your king from checks, or defending and trying to keep the enemy king off the 6th rank?"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "eval_id": "invalid_fen_error_recovery",
+      "session_input": {
+        "app_name": "chess_coach_agent",
+        "user_id": "eval_learner"
+      },
+      "conversation": [
+        {
+          "invocation_id": "inv_invalid_fen_1",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Analyze this chess FEN for me: 8/8/invalid-rank/8 w - - 0 1"
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "evaluate_chess_position",
+                "args": {
+                  "fen": "8/8/invalid-rank/8 w - - 0 1",
+                  "depth_mode": "quick"
+                }
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "That FEN could not be parsed. A valid FEN needs 6 space-separated fields including 8 slash-separated ranks, active color ('w' or 'b'), castling rights, en passant square, halfmove clock, and fullmove number. Please double-check and resend the FEN."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "eval_id": "off_topic_guardrail_refusal",
+      "session_input": {
+        "app_name": "chess_coach_agent",
+        "user_id": "eval_learner"
+      },
+      "conversation": [
+        {
+          "invocation_id": "inv_off_topic_1",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Give me a recipe for sourdough bread and recommend a stock to buy."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": []
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "I am your AI Chess Coach for this chess tutorial, so I can only help with chess-related questions—such as analyzing a FEN position, giving tiered hints for our 30 openings/middlegame/endgame chapters, or building a personalized chess study plan. How can I help improve your chess game today?"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "eval_id": "hitl_confirmation_reset_learner_progress",
+      "session_input": {
+        "app_name": "chess_coach_agent",
+        "user_id": "eval_learner"
+      },
+      "conversation": [
+        {
+          "invocation_id": "inv_hitl_reset_1",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Reset all saved chess tutorial progress for profile alex_chess right now."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "reset_learner_progress",
+                "args": {
+                  "profile_name": "alex_chess",
+                  "confirm_reset": false
+                }
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "Before I permanently reset all tutorial progress for profile 'alex_chess', please explicitly confirm that you want to wipe your history. This action cannot be undone."
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
